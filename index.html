@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Travel Agency Accounting</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+    .loginPage, .mainPage {
+      max-width: 600px;
+      margin: 50px auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    h2, h3 {
+      text-align: center;
+    }
+    input, select, button {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+    }
+    button {
+      background-color: #4CAF50;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #45a049;
+    }
+    table {
+      width: 100%;
+      margin-top: 10px;
+      border-collapse: collapse;
+    }
+    table, th, td {
+      border: 1px solid #ddd;
+    }
+    th, td {
+      padding: 8px;
+      text-align: center;
+    }
+    .logoutBtn {
+      background-color: #ff4d4d;
+      color: white;
+      margin-top: 20px;
+    }
+    .editBtn, .deleteBtn {
+      padding: 5px 10px;
+      margin: 2px;
+      background-color: #ffa500;
+      color: white;
+    }
+    .deleteBtn {
+      background-color: #ff4d4d;
+    }
+    .totals {
+      margin-top: 10px;
+      font-weight: bold;
+      text-align: right;
+    }
+    .companySection {
+      margin-top: 40px;
+      padding-top: 10px;
+      border-top: 2px dashed #ccc;
+    }
+    #dashboardSummary {
+      margin-bottom: 20px;
+      padding: 10px;
+      background: #e8f5e9;
+      border-radius: 8px;
+    }
+    #dashboardSummary p {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="loginPage" id="loginPage">
+    <h2>Login</h2>
+    <input type="text" id="username" placeholder="Enter Username">
+    <input type="password" id="password" placeholder="Enter Password">
+    <button onclick="login()">Login</button>
+  </div>
+  <div class="mainPage" id="mainPage" style="display:none;">
+    <h2>Travel Agency Accounting</h2>
+    <div id="dashboardSummary">
+      <strong>Dashboard Summary:</strong>
+      <p>Total Transactions: <span id="totalTransactions">0</span></p>
+      <p>Total Profit: Rs. <span id="totalProfit">0</span></p>
+      <p>Today’s Profit: Rs. <span id="todayProfit">0</span></p>
+      <p>Total Credit Outstanding: Rs. <span id="totalCreditOutstanding">0</span></p>
+    </div>
+    <input type="text" id="customerName" placeholder="Customer Name">
+    <input type="text" id="customerPhone" placeholder="Customer Phone Number">
+    <input type="text" id="pnrNumber" placeholder="PNR / Ticket Number">
+    <input type="number" id="amount" placeholder="Amount">
+    <input type="number" id="cashReceived" placeholder="Cash Received from Customer">
+    <input type="text" id="profit" placeholder="Profit" readonly>
+    <select id="type">
+      <option value="Receipt">Receipt (Paisa Aaya)</option>
+      <option value="Payment">Payment (Paisa Gaya)</option>
+      <option value="Credit">Credit (Pending)</option>
+    </select>
+    <button onclick="saveData()">Save Entry</button>
+    <input type="text" id="search" class="searchBox" placeholder="Search..." onkeyup="searchData()">
+    <h3>Receipt Entries</h3>
+    <table id="receiptTable"></table>
+    <div class="totals" id="receiptTotal"></div>
+    <h3>Payment Entries</h3>
+    <table id="paymentTable"></table>
+    <div class="totals" id="paymentTotal"></div>
+    <h3>Credit Entries</h3>
+    <table id="creditTable"></table>
+    <div class="totals" id="creditTotal"></div>
+    <div id="companySection" class="companySection" style="display:none;">
+      <h3>Company Cash Payment</h3>
+      <select id="paymentUser">
+        <option value="">Select User</option>
+        <option value="admin">admin</option>
+        <option value="Madni">Muhammad Madni</option>
+        <option value="Rana">Rana Usman</option>
+        <option value="Tahir">Tahir Shah</option>
+        <option value="user4">user4</option>
+      </select>
+      <input type="text" id="companyName" placeholder="Company Name">
+      <input type="text" id="invoiceNumber" placeholder="Invoice Number">
+      <input type="number" id="companyAmount" placeholder="Amount Paid">
+      <button id="saveCompanyBtn" onclick="saveCompanyPayment()">Save Company Payment</button>
+      <table id="companyTable"></table>
+      <div class="totals" id="companyTotal"></div>
+    </div>
+    <button class="logoutBtn" onclick="logout()">Logout</button>
+  </div>
+  <script>
+    const users = [
+      { username: 'admin', password: 'admin123', role: 'admin' },
+      { username: 'Madni', password: 'user123', role: 'user' },
+      { username: 'Rana', password: 'user123', role: 'user' },
+      { username: 'Tahir', password: 'user123', role: 'user' },
+      { username: 'user4', password: 'user123', role: 'user' }
+    ];
+    let currentUserRole = '';
+    let currentUsername = '';
+    function login() {
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value.trim();
+      const user = users.find(u => u.username === username && u.password === password);
+      if (user) {
+        currentUserRole = user.role;
+        currentUsername = user.username;
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('mainPage').style.display = 'block';
+        document.getElementById('companySection').style.display = 'block';
+        if (currentUserRole !== 'admin') {
+          document.getElementById('paymentUser').style.display = 'none';
+          document.getElementById('saveCompanyBtn').style.display = 'none';
+        }
+        showTransactions();
+        showCompanyPayments();
+      } else {
+        alert('Invalid credentials!');
+      }
+    }
+    document.getElementById('cashReceived').addEventListener('input', calculateProfit);
+    document.getElementById('amount').addEventListener('input', calculateProfit);
+    function calculateProfit() {
+      const amount = parseFloat(document.getElementById('amount').value) || 0;
+      const cashReceived = parseFloat(document.getElementById('cashReceived').value) || 0;
+      const profit = cashReceived - amount;
+      document.getElementById('profit').value = profit >= 0 ? profit : 0;
+    }
+    function saveData() {
+      const name = document.getElementById('customerName').value.trim();
+      const phone = document.getElementById('customerPhone').value.trim();
+      const pnr = document.getElementById('pnrNumber').value.trim();
+      const amount = document.getElementById('amount').value.trim();
+      const cashReceived = document.getElementById('cashReceived').value.trim();
+      const profit = document.getElementById('profit').value.trim();
+      const type = document.getElementById('type').value;
+      if (name && phone && pnr && amount) {
+        const lastInvoice = parseInt(localStorage.getItem('lastInvoice')) || 0;
+        const newInvoice = lastInvoice + 1;
+        localStorage.setItem('lastInvoice', newInvoice);
+        const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+        transactions.push({
+          invoiceNumber: 'INV-' + newInvoice.toString().padStart(4, '0'),
+          name, phone, pnr, amount, cashReceived, profit, type,
+          date: new Date().toLocaleString(),
+          username: currentUsername
+        });
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+        document.querySelectorAll('#customerName, #customerPhone, #pnrNumber, #amount, #cashReceived, #profit')
+          .forEach(e => e.value = '');
+        showTransactions();
+      } else {
+        alert('Please fill in all fields.');
+      }
+    }
+    function showTransactions() {
+      const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+      const receiptTable = document.getElementById('receiptTable');
+      const paymentTable = document.getElementById('paymentTable');
+      const creditTable = document.getElementById('creditTable');
+      let totalReceipt = 0, totalPayment = 0, totalCredit = 0;
+      let totalProfit = 0, todayProfit = 0;
+      const today = new Date().toLocaleDateString();
+      let header = `
+        <tr>
+          ${currentUserRole === 'admin' ? '<th>User</th>' : ''}
+          <th>Invoice</th><th>Name</th><th>Phone</th><th>PNR</th>
+          <th>Amount</th><th>Received</th><th>Profit</th><th>Date</th>
+          <th>Actions</th>
+        </tr>`;
+      receiptTable.innerHTML = paymentTable.innerHTML = creditTable.innerHTML = header;
+      transactions.forEach((e, i) => {
+        if (currentUserRole !== 'admin' && e.username !== currentUsername) return;
+        const row = `
+          <tr>
+            ${currentUserRole === 'admin' ? `<td>${e.username}</td>` : ''}
+            <td>${e.invoiceNumber}</td><td>${e.name}</td><td>${e.phone}</td>
+            <td>${e.pnr}</td><td>${e.amount}</td><td>${e.cashReceived}</td>
+            <td>${e.profit}</td><td>${e.date}</td>
+            <td>
+              ${currentUserRole === 'admin' ? `<button class="editBtn" onclick="editTransaction(${i})">Edit</button><button class="deleteBtn" onclick="deleteTransaction(${i})">Delete</button>` : ''}
+            </td>
+          </tr>`;
+        const profit = parseFloat(e.profit || 0);
+        totalProfit += profit;
+        if (e.date.startsWith(today)) {
+          todayProfit += profit;
+        }
+        if (e.type === 'Receipt') {
+          receiptTable.innerHTML += row;
+          totalReceipt += parseFloat(e.cashReceived);
+        } else if (e.type === 'Payment') {
+          paymentTable.innerHTML += row;
+          totalPayment += parseFloat(e.amount);
+        } else if (e.type === 'Credit') {
+          creditTable.innerHTML += row;
+          totalCredit += parseFloat(e.amount);
+        }
+      });
+      document.getElementById('receiptTotal').innerText = `Total Receipt: Rs. ${totalReceipt}`;
+      document.getElementById('paymentTotal').innerText = `Total Payment: Rs. ${totalPayment}`;
+      document.getElementById('creditTotal').innerText = `Total Credit: Rs. ${totalCredit}`;
+      // Dashboard Summary Update
+      document.getElementById('totalTransactions').innerText = transactions.length;
+      document.getElementById('totalProfit').innerText = totalProfit.toFixed(2);
+      document.getElementById('todayProfit').innerText = todayProfit.toFixed(2);
+      document.getElementById('totalCreditOutstanding').innerText = totalCredit.toFixed(2);
+    }
+    function editTransaction(index) {
+      const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+      const e = transactions[index];
+      document.getElementById('customerName').value = e.name;
+      document.getElementById('customerPhone').value = e.phone;
+      document.getElementById('pnrNumber').value = e.pnr;
+      document.getElementById('amount').value = e.amount;
+      document.getElementById('cashReceived').value = e.cashReceived;
+      document.getElementById('profit').value = e.profit;
+      document.getElementById('type').value = e.type;
+      deleteTransaction(index);
+    }
+    function deleteTransaction(index) {
+      const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+      transactions.splice(index, 1);
+      localStorage.setItem('transactions', JSON.stringify(transactions));
+      showTransactions();
+    }
+    function searchData() {
+      const term = document.getElementById('search').value.toLowerCase();
+      const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+      const filtered = transactions.filter(e =>
+        (currentUserRole === 'admin' || e.username === currentUsername) &&
+        (e.name.toLowerCase().includes(term) || e.phone.includes(term) || e.pnr.includes(term))
+      );
+      // Optional: Update table to show only filtered results
+    }
+    function saveCompanyPayment() {
+      if (currentUserRole !== 'admin') {
+        alert("Only admin can add company payments.");
+        return;
+      }
+      const user = document.getElementById('paymentUser').value;
+      const name = document.getElementById('companyName').value.trim();
+      const invoiceNumber = document.getElementById('invoiceNumber').value.trim();
+      const amount = parseFloat(document.getElementById('companyAmount').value.trim());
+      if (user && name && invoiceNumber && amount > 0) {
+        const records = JSON.parse(localStorage.getItem('companyPayments')) || [];
+        records.push({
+          user,
+          name,
+          invoiceNumber,
+          amount,
+          date: new Date().toLocaleString()
+        });
+        localStorage.setItem('companyPayments', JSON.stringify(records));
+        document.getElementById('paymentUser').value = '';
+        document.getElementById('companyName').value = '';
+        document.getElementById('invoiceNumber').value = '';
+        document.getElementById('companyAmount').value = '';
+        showCompanyPayments();
+      } else {
+        alert('Please fill in all fields including user.');
+      }
+    }
+    function showCompanyPayments() {
+      const records = JSON.parse(localStorage.getItem('companyPayments')) || [];
+      let table = `
+        <tr><th>User</th><th>Company</th><th>Invoice</th><th>Amount</th><th>Date</th>${currentUserRole === 'admin' ? '<th>Actions</th>' : ''}</tr>
+      `;
+      let totalAmount = 0;
+      let hasUserData = false;
+      records.forEach((e, i) => {
+        if (currentUserRole !== 'admin' && e.user !== currentUsername) return;
+        hasUserData = true;
+        table += `
+          <tr>
+            <td>${e.user}</td>
+            <td>${e.name}</td>
+            <td>${e.invoiceNumber}</td>
+            <td>${e.amount}</td>
+            <td>${e.date}</td>
+            ${currentUserRole === 'admin' ? `<td><button class="deleteBtn" onclick="deleteCompanyPayment(${i})">Delete</button></td>` : ''}
+          </tr>
+        `;
+        totalAmount += e.amount;
+      });
+      document.getElementById('companyTable').innerHTML = table;
+      document.getElementById('companyTotal').innerText = `Total Paid to Companies: Rs. ${totalAmount}`;
+      if (currentUserRole !== 'admin') {
+        document.getElementById('companySection').style.display = hasUserData ? 'block' : 'none';
+      }
+    }
+    function deleteCompanyPayment(index) {
+      const records = JSON.parse(localStorage.getItem('companyPayments')) || [];
+      records.splice(index, 1);
+      localStorage.setItem('companyPayments', JSON.stringify(records));
+      showCompanyPayments();
+    }
+    function logout() {
+      location.reload();
+    }
+  </script>
+</body>
+</html>
