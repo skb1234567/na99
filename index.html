@@ -2,355 +2,1090 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Travel Agency Accounting</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alharbi Travel — Agency Management Portal</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
   <style>
+    :root {
+      --bg-main: #f8fafc;
+      --bg-surface: #ffffff;
+      --border-light: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent-blue: #2563eb;
+      --accent-blue-soft: #eff6ff;
+    }
     body {
-      font-family: Arial, sans-serif;
-      background: #f4f4f4;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       margin: 0;
-      padding: 0;
     }
-    .loginPage, .mainPage {
-      max-width: 600px;
-      margin: 50px auto;
-      background: #fff;
+    /* Clean White/Light Sidebar */
+    .sidebar {
+      width: 260px;
+      min-height: 100vh;
+      background-color: var(--bg-surface);
+      border-right: 1px solid var(--border-light);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease;
+    }
+    .brand-box {
       padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      border-bottom: 1px solid var(--border-light);
     }
-    h2, h3 {
-      text-align: center;
+    .brand-title {
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: var(--accent-blue);
+      margin: 0;
     }
-    input, select, button {
+    .nav-menu {
+      padding: 14px 12px;
+      flex: 1;
+    }
+    .nav-btn {
       width: 100%;
-      padding: 10px;
-      margin: 8px 0;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-    }
-    button {
-      background-color: #4CAF50;
-      color: white;
-      cursor: pointer;
-    }
-    button:hover {
-      background-color: #45a049;
-    }
-    table {
-      width: 100%;
-      margin-top: 10px;
-      border-collapse: collapse;
-    }
-    table, th, td {
-      border: 1px solid #ddd;
-    }
-    th, td {
-      padding: 8px;
-      text-align: center;
-    }
-    .logoutBtn {
-      background-color: #ff4d4d;
-      color: white;
-      margin-top: 20px;
-    }
-    .editBtn, .deleteBtn {
-      padding: 5px 10px;
-      margin: 2px;
-      background-color: #ffa500;
-      color: white;
-    }
-    .deleteBtn {
-      background-color: #ff4d4d;
-    }
-    .totals {
-      margin-top: 10px;
-      font-weight: bold;
-      text-align: right;
-    }
-    .companySection {
-      margin-top: 40px;
-      padding-top: 10px;
-      border-top: 2px dashed #ccc;
-    }
-    #dashboardSummary {
-      margin-bottom: 20px;
-      padding: 10px;
-      background: #e8f5e9;
+      text-align: left;
+      background: transparent;
+      border: none;
+      padding: 11px 14px;
       border-radius: 8px;
+      color: var(--text-secondary);
+      font-weight: 500;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: all 0.15s;
     }
-    #dashboardSummary p {
-      margin: 5px 0;
+    .nav-btn:hover {
+      background-color: #f1f5f9;
+      color: var(--text-primary);
+    }
+    .nav-btn.active {
+      background-color: var(--accent-blue-soft);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+    /* Top Header & Content Area */
+    .main-wrapper {
+      margin-left: 260px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .topbar {
+      height: 64px;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 900;
+    }
+    .content-area {
+      padding: 24px;
+    }
+    .card-clean {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .kpi-card {
+      padding: 18px;
+    }
+    .kpi-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .kpi-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 6px;
+      color: var(--text-primary);
+    }
+    /* Bell Reminder Dropdown */
+    .bell-wrapper {
+      position: relative;
+    }
+    .bell-dropdown {
+      position: absolute;
+      right: 0;
+      top: 44px;
+      width: 340px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+      display: none;
+      z-index: 1100;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .bell-dropdown.show {
+      display: block;
+    }
+    /* Login Overlay */
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #f1f5f9;
+      padding: 16px;
+    }
+    /* Print Invoice Styling */
+    @media print {
+      body * { visibility: hidden; }
+      #printableInvoice, #printableInvoice * { visibility: visible; }
+      #printableInvoice {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      .no-print { display: none !important; }
+    }
+    @media (max-width: 991px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-wrapper { margin-left: 0; }
     }
   </style>
 </head>
 <body>
-  <div class="loginPage" id="loginPage">
-    <h2>Login</h2>
-    <input type="text" id="username" placeholder="Enter Username">
-    <input type="password" id="password" placeholder="Enter Password">
-    <button onclick="login()">Login</button>
-  </div>
-  <div class="mainPage" id="mainPage" style="display:none;">
-    <h2>Travel Agency Accounting</h2>
-    <div id="dashboardSummary">
-      <strong>Dashboard Summary:</strong>
-      <p>Total Transactions: <span id="totalTransactions">0</span></p>
-      <p>Total Profit: Rs. <span id="totalProfit">0</span></p>
-      <p>Today�s Profit: Rs. <span id="todayProfit">0</span></p>
-      <p>Total Credit Outstanding: Rs. <span id="totalCreditOutstanding">0</span></p>
+
+<!-- LOGIN VIEW -->
+<div id="loginView" class="login-screen">
+  <div class="card-clean p-4" style="max-width: 400px; width: 100%;">
+    <div class="text-center mb-4">
+      <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-primary bg-opacity-10 text-primary mb-2" style="width:52px;height:52px;">
+        <i class="bi bi-airplane-engines fs-4"></i>
+      </div>
+      <h4 class="fw-bold mb-1">Alharbi Travel</h4>
+      <p class="text-muted small mb-0">Jeddah • Mob: 0596665234</p>
     </div>
-    <input type="text" id="customerName" placeholder="Customer Name">
-    <input type="text" id="customerPhone" placeholder="Customer Phone Number">
-    <input type="text" id="pnrNumber" placeholder="PNR / Ticket Number">
-    <input type="number" id="amount" placeholder="Amount">
-    <input type="number" id="cashReceived" placeholder="Cash Received from Customer">
-    <input type="text" id="profit" placeholder="Profit" readonly>
-    <select id="type">
-      <option value="Receipt">Receipt (Paisa Aaya)</option>
-      <option value="Payment">Payment (Paisa Gaya)</option>
-      <option value="Credit">Credit (Pending)</option>
-    </select>
-    <button onclick="saveData()">Save Entry</button>
-    <input type="text" id="search" class="searchBox" placeholder="Search..." onkeyup="searchData()">
-    <h3>Receipt Entries</h3>
-    <table id="receiptTable"></table>
-    <div class="totals" id="receiptTotal"></div>
-    <h3>Payment Entries</h3>
-    <table id="paymentTable"></table>
-    <div class="totals" id="paymentTotal"></div>
-    <h3>Credit Entries</h3>
-    <table id="creditTable"></table>
-    <div class="totals" id="creditTotal"></div>
-    <div id="companySection" class="companySection" style="display:none;">
-      <h3>Company Cash Payment</h3>
-      <select id="paymentUser">
-        <option value="">Select User</option>
-        <option value="admin">admin</option>
-        <option value="Madni">Muhammad Madni</option>
-        <option value="Rana">Rana Usman</option>
-        <option value="Tahir">Tahir Shah</option>
-        <option value="user4">user4</option>
-      </select>
-      <input type="text" id="companyName" placeholder="Company Name">
-      <input type="text" id="invoiceNumber" placeholder="Invoice Number">
-      <input type="number" id="companyAmount" placeholder="Amount Paid">
-      <button id="saveCompanyBtn" onclick="saveCompanyPayment()">Save Company Payment</button>
-      <table id="companyTable"></table>
-      <div class="totals" id="companyTotal"></div>
-    </div>
-    <button class="logoutBtn" onclick="logout()">Logout</button>
+    <form id="loginForm">
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Username</label>
+        <input type="text" id="loginUser" class="form-control" placeholder="admin ya agent1" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Password</label>
+        <input type="password" id="loginPass" class="form-control" placeholder="••••••••" required />
+      </div>
+      <div id="loginError" class="alert alert-danger py-2 small d-none"></div>
+      <button type="submit" id="loginBtn" class="btn btn-primary w-100 fw-semibold">Login Karein</button>
+    </form>
   </div>
-  <script>
-    const users = [
-      { username: 'admin', password: 'admin123', role: 'admin' },
-      { username: 'Madni', password: 'user123', role: 'user' },
-      { username: 'Rana', password: 'user123', role: 'user' },
-      { username: 'Tahir', password: 'user123', role: 'user' },
-      { username: 'user4', password: 'user123', role: 'user' }
-    ];
-    let currentUserRole = '';
-    let currentUsername = '';
-    function login() {
-      const username = document.getElementById('username').value.trim();
-      const password = document.getElementById('password').value.trim();
-      const user = users.find(u => u.username === username && u.password === password);
-      if (user) {
-        currentUserRole = user.role;
-        currentUsername = user.username;
-        document.getElementById('loginPage').style.display = 'none';
-        document.getElementById('mainPage').style.display = 'block';
-        document.getElementById('companySection').style.display = 'block';
-        if (currentUserRole !== 'admin') {
-          document.getElementById('paymentUser').style.display = 'none';
-          document.getElementById('saveCompanyBtn').style.display = 'none';
-        }
-        showTransactions();
-        showCompanyPayments();
+</div>
+
+<!-- MAIN APP VIEW -->
+<div id="appView" class="d-none">
+  <!-- Clean White/Light Sidebar -->
+  <aside id="sidebar" class="sidebar">
+    <div class="brand-box d-flex justify-content-between align-items-center">
+      <div>
+        <h5 class="brand-title"><i class="bi bi-airplane-fill me-1"></i> Alharbi Travel</h5>
+        <small class="text-muted" style="font-size: 0.75rem;">Jeddah • 0596665234</small>
+      </div>
+      <button class="btn btn-sm btn-light d-lg-none" onclick="toggleSidebar()"><i class="bi bi-x-lg"></i></button>
+    </div>
+
+    <div class="nav-menu">
+      <button class="nav-btn active" onclick="switchTab('tabDashboard', this)">
+        <i class="bi bi-grid-1x2"></i> Dashboard
+      </button>
+      <button class="nav-btn" onclick="switchTab('tabNewBooking', this)">
+        <i class="bi bi-plus-circle"></i> New Ticket Booking
+      </button>
+      <button class="nav-btn" onclick="switchTab('tabInvoice', this)">
+        <i class="bi bi-receipt"></i> Print Invoice (Barcode)
+      </button>
+      <button class="nav-btn" onclick="switchTab('tabRefund', this)">
+        <i class="bi bi-arrow-counterclockwise"></i> Ticket Refund
+      </button>
+      <button class="nav-btn admin-only d-none" onclick="switchTab('tabSupplierPay', this)">
+        <i class="bi bi-bank"></i> Supplier Payment
+      </button>
+      <button class="nav-btn admin-only d-none" onclick="switchTab('tabUserMgmt', this)">
+        <i class="bi bi-people"></i> User Management
+      </button>
+    </div>
+
+    <div class="p-3 border-top">
+      <div class="small fw-semibold" id="sideUserName">User</div>
+      <div class="text-muted small mb-2" id="sideUserRole">ROLE</div>
+      <button class="btn btn-outline-danger btn-sm w-100" onclick="logout()">
+        <i class="bi bi-box-arrow-right me-1"></i> Logout
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <div class="main-wrapper">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-light border d-lg-none" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+        <h6 class="mb-0 fw-bold" id="pageTitle">Dashboard</h6>
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-light border btn-sm" onclick="loadDashboard()" title="Refresh Data">
+          <i class="bi bi-arrow-clockwise"></i> Refresh
+        </button>
+
+        <!-- Bell Icon for 2-Day Flight Reminders -->
+        <div class="bell-wrapper">
+          <button class="btn btn-light border position-relative" onclick="toggleBell()">
+            <i class="bi bi-bell-fill text-secondary"></i>
+            <span id="bellBadge" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger d-none">0</span>
+          </button>
+          <div id="bellDropdown" class="bell-dropdown p-3">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+              <strong class="small">Flight Reminders (Agle 2 Din)</strong>
+              <span class="badge bg-warning text-dark" id="bellCountText">0</span>
+            </div>
+            <div id="bellList" class="small text-muted">Koi upcoming flight reminder nahi hai.</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="content-area">
+      <!-- TAB 1: DASHBOARD -->
+      <section id="tabDashboard" class="app-tab">
+        <!-- KPI Row -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-4 col-xl-2 admin-only d-none">
+            <div class="card-clean kpi-card">
+              <div class="kpi-label">Daily Sale</div>
+              <div class="kpi-val text-primary" id="kpiDailySale">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2 admin-only d-none">
+            <div class="card-clean kpi-card">
+              <div class="kpi-label">Daily Profit</div>
+              <div class="kpi-val text-success" id="kpiDailyProfit">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2 admin-only d-none">
+            <div class="card-clean kpi-card">
+              <div class="kpi-label">Total Profit</div>
+              <div class="kpi-val text-success" id="kpiTotalProfit">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-3">
+            <div class="card-clean kpi-card">
+              <div class="kpi-label">Total Pending (Credit)</div>
+              <div class="kpi-val text-danger" id="kpiTotalPending">0</div>
+            </div>
+          </div>
+          <div class="col-6 col-md-4 col-xl-3">
+            <div class="card-clean kpi-card">
+              <div class="kpi-label">Total Bookings</div>
+              <div class="kpi-val" id="kpiTotalBookings">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Supplier Breakdown -->
+        <div class="card-clean p-3 mb-4 admin-only d-none">
+          <h6 class="fw-bold mb-3">Supplier Wise Hisab (Admin View)</h6>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Supplier</th>
+                  <th>Tickets</th>
+                  <th>Total Net (SAR)</th>
+                  <th>Paid / Refunded (SAR)</th>
+                  <th>Balance Payable (SAR)</th>
+                </tr>
+              </thead>
+              <tbody id="supplierSummaryBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Search & Bookings Table -->
+        <div class="card-clean p-3">
+          <div class="row g-2 align-items-center mb-3">
+            <div class="col-md-6">
+              <h6 class="fw-bold mb-0" id="bookingsTableHeading">Bookings & Pending List</h6>
+            </div>
+            <div class="col-md-6">
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                <input type="text" id="dashSearchInput" class="form-control" placeholder="Mobile Number ya Invoice No (e.g. AHT01) se search karein..." onkeyup="filterBookingsTable()" />
+              </div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle small mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Invoice</th>
+                  <th>Date</th>
+                  <th class="admin-only d-none">Agent</th>
+                  <th>Passenger</th>
+                  <th>Mobile</th>
+                  <th>PNR / Ticket</th>
+                  <th>Travel Date</th>
+                  <th>Supplier</th>
+                  <th>Sale</th>
+                  <th>Paid</th>
+                  <th>Pending</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="bookingsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: NEW TICKET BOOKING -->
+      <section id="tabNewBooking" class="app-tab d-none">
+        <div class="card-clean p-4" style="max-width: 820px;">
+          <h6 class="fw-bold mb-3">New Ticket Booking Entry</h6>
+          <form id="bookingForm">
+            <div class="row g-3">
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Invoice Number (Auto)</label>
+                <input type="text" id="bInvoiceNo" class="form-control bg-light fw-bold" readonly value="AHT01" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Booking Date (Auto)</label>
+                <input type="date" id="bDate" class="form-control" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Supplier Select Karein</label>
+                <select id="bSupplier" class="form-select" required>
+                  <option value="Universal travel">1. Universal travel</option>
+                  <option value="Fursan Asia Travel">2. Fursan Asia Travel</option>
+                  <option value="Al Hind Travel">3. Al Hind Travel</option>
+                  <option value="Riya Travel">4. Riya Travel</option>
+                  <option value="Citylink">5. Citylink</option>
+                  <option value="Other Suppliers">6. Other Suppliers</option>
+                </select>
+              </div>
+
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">1. Passenger Name</label>
+                <input type="text" id="bPassenger" class="form-control" required placeholder="Full Name" />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Mobile Number</label>
+                <input type="text" id="bMobile" class="form-control" required placeholder="05XXXXXXXX" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">2. PNR / Ticket Number</label>
+                <input type="text" id="bPnr" class="form-control" required placeholder="PNR ya Ticket No" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">3. Travel Date</label>
+                <input type="date" id="bTravelDate" class="form-control" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">4. One Way / Return</label>
+                <select id="bTripType" class="form-select" onchange="toggleReturnDate()">
+                  <option value="ONE WAY">ONE WAY</option>
+                  <option value="RETURN">RETURN</option>
+                </select>
+              </div>
+
+              <div class="col-md-4 d-none" id="returnDateBox">
+                <label class="form-label small fw-semibold text-primary">Return Date</label>
+                <input type="date" id="bReturnDate" class="form-control border-primary" />
+              </div>
+
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">5. Net Amount (SAR)</label>
+                <input type="number" step="0.01" id="bNet" class="form-control" required oninput="calcBookingTotals()" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">6. Sale Amount (SAR)</label>
+                <input type="number" step="0.01" id="bSale" class="form-control" required oninput="calcBookingTotals()" />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">Customer Paid / Jama (SAR)</label>
+                <input type="number" step="0.01" id="bPaid" class="form-control" value="0" oninput="calcBookingTotals()" />
+              </div>
+
+              <div class="col-md-6">
+                <div class="p-2 rounded bg-light border small">
+                  <strong>7. Credit / Baqi Pending (Auto):</strong>
+                  <span id="bCreditPreview" class="text-danger fw-bold ms-1">0.00 SAR</span>
+                </div>
+              </div>
+              <div class="col-md-6 admin-only d-none">
+                <div class="p-2 rounded bg-light border small">
+                  <strong>Estimated Profit:</strong>
+                  <span id="bProfitPreview" class="text-success fw-bold ms-1">0.00 SAR</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="bookingMsg" class="mt-3"></div>
+            <button type="submit" id="saveBookingBtn" class="btn btn-primary mt-3 px-4 fw-semibold">
+              <i class="bi bi-check2-circle me-1"></i> Save Booking
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 3: INVOICE GENERATOR WITH BARCODE -->
+      <section id="tabInvoice" class="app-tab d-none">
+        <div class="card-clean p-3 mb-3 no-print" style="max-width: 750px;">
+          <label class="form-label small fw-bold">Invoice Number ya PNR / Ticket Number Lagayein</label>
+          <div class="input-group">
+            <input type="text" id="invSearchInput" class="form-control" placeholder="e.g. AHT01 ya PNR9821A" />
+            <button class="btn btn-primary" onclick="fetchInvoiceData()"><i class="bi bi-search me-1"></i> Generate Invoice</button>
+          </div>
+          <div id="invSearchMsg" class="small text-danger mt-2"></div>
+        </div>
+
+        <div id="printableInvoice" class="card-clean p-4 d-none" style="max-width: 750px;">
+          <!-- Header: Right Top Side Alharbi Travel Details -->
+          <div class="d-flex justify-content-between align-items-start border-bottom pb-3 mb-3">
+            <div>
+              <h4 class="fw-bold text-primary mb-1">TICKET INVOICE</h4>
+              <div class="small text-muted">Invoice No: <strong id="pInvNo" class="text-dark"></strong></div>
+              <div class="small text-muted">Booking Date: <span id="pDate"></span></div>
+            </div>
+            <div class="text-end">
+              <h5 class="fw-bold mb-1">Alharbi Travel</h5>
+              <div class="small">Mob : 0596665234</div>
+              <div class="small">Office: Jeddah</div>
+            </div>
+          </div>
+
+          <!-- Passenger & Flight Info -->
+          <div class="row g-3 mb-3 small">
+            <div class="col-6">
+              <div class="text-muted">Passenger Name</div>
+              <div class="fw-bold fs-6" id="pPassenger"></div>
+              <div class="text-muted mt-1">Mobile: <span id="pMobile" class="text-dark"></span></div>
+            </div>
+            <div class="col-6 text-end">
+              <div class="text-muted">PNR / Ticket Number</div>
+              <div class="fw-bold fs-6" id="pPnr"></div>
+              <div class="text-muted mt-1">Trip: <span id="pTrip" class="text-dark fw-semibold"></span></div>
+            </div>
+          </div>
+
+          <table class="table table-bordered small mb-3">
+            <thead class="table-light">
+              <tr>
+                <th>Description</th>
+                <th>Travel Date</th>
+                <th>Return Date</th>
+                <th class="text-end">Total Amount (SAR)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Air Ticket Reservation (<span id="pPnrRow"></span>)</td>
+                <td id="pTravelDate"></td>
+                <td id="pReturnDate">-</td>
+                <td class="text-end fw-bold" id="pSaleAmt"></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- Bottom: Barcode & Baqi Paise -->
+          <div class="row align-items-center pt-2">
+            <div class="col-6">
+              <svg id="invoiceBarcode"></svg>
+            </div>
+            <div class="col-6 text-end">
+              <div class="small">Total Sale: <strong id="pTotalSale">0.00</strong> SAR</div>
+              <div class="small text-success">Paid / Jama: <strong id="pPaidAmt">0.00</strong> SAR</div>
+              <div class="fs-5 fw-bold text-danger border-top mt-1 pt-1">
+                Baqi Paise (Pending): <span id="pBaqiPaise">0.00</span> SAR
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 text-end no-print">
+            <button class="btn btn-dark" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print Invoice</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: TICKET REFUND -->
+      <section id="tabRefund" class="app-tab d-none">
+        <div class="card-clean p-4" style="max-width: 720px;">
+          <h6 class="fw-bold mb-3">Ticket Refund Form</h6>
+          <div class="input-group mb-3">
+            <input type="text" id="refSearchInput" class="form-control" placeholder="Ticket / PNR ya Invoice No enter karein..." />
+            <button class="btn btn-outline-primary" type="button" onclick="searchTicketForRefund()">Search Ticket</button>
+          </div>
+
+          <form id="refundForm" class="d-none">
+            <input type="hidden" id="refInvoiceNo" />
+            <div class="alert alert-light border small">
+              <div><strong>Passenger:</strong> <span id="refPassenger"></span> | <strong>PNR:</strong> <span id="refPnr"></span></div>
+              <div><strong>Original Supplier:</strong> <span id="refOrigSupplier"></span> | <strong>Original Net:</strong> <span id="refOrigNet">0</span> SAR</div>
+            </div>
+
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Supplier Select Karein (Jis mein credit jama hoga)</label>
+                <select id="refSupplierSelect" class="form-select" required>
+                  <option value="Universal travel">Universal travel</option>
+                  <option value="Fursan Asia Travel">Fursan Asia Travel</option>
+                  <option value="Al Hind Travel">Al Hind Travel</option>
+                  <option value="Riya Travel">Riya Travel</option>
+                  <option value="Citylink">Citylink</option>
+                  <option value="Other Suppliers">Other Suppliers</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Refund Charges (SAR)</label>
+                <input type="number" step="0.01" id="refCharges" class="form-control" required oninput="calcRefundCredit()" />
+              </div>
+              <div class="col-12">
+                <div class="p-3 rounded bg-success bg-opacity-10 border border-success">
+                  <span class="small fw-semibold">Baqi Amount (Auto Jama in Supplier Sheet):</span>
+                  <strong class="fs-5 text-success ms-2" id="refRemainingPreview">0.00 SAR</strong>
+                </div>
+              </div>
+            </div>
+
+            <div id="refundMsg" class="mt-3"></div>
+            <button type="submit" id="submitRefundBtn" class="btn btn-danger mt-3 fw-semibold">Confirm Refund & Credit Supplier</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: SUPPLIER PAYMENT (ADMIN ONLY) -->
+      <section id="tabSupplierPay" class="app-tab d-none">
+        <div class="card-clean p-4" style="max-width: 720px;">
+          <h6 class="fw-bold mb-3">Supplier Payment Form (Cash / Saudi Bank Transfer)</h6>
+          <form id="supPayForm">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Supplier Select Karein</label>
+                <select id="spSupplier" class="form-select" required>
+                  <option value="Universal travel">Universal travel</option>
+                  <option value="Fursan Asia Travel">Fursan Asia Travel</option>
+                  <option value="Al Hind Travel">Al Hind Travel</option>
+                  <option value="Riya Travel">Riya Travel</option>
+                  <option value="Citylink">Citylink</option>
+                  <option value="Other Suppliers">Other Suppliers</option>
+                </select>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label small fw-semibold">Payment Mode</label>
+                <select id="spMode" class="form-select" onchange="togglePayMode()">
+                  <option value="Cash">Cash</option>
+                  <option value="Bank Transfer">Bank Transfer (Saudi Arabia)</option>
+                </select>
+              </div>
+
+              <!-- Saudi Bank Transfer Extra Fields -->
+              <div class="col-md-4 bank-field d-none">
+                <label class="form-label small fw-semibold">Saudi Bank Name</label>
+                <select id="spBankName" class="form-select">
+                  <option value="Al Rajhi Bank">Al Rajhi Bank</option>
+                  <option value="SNB (Saudi National Bank)">SNB (Saudi National Bank)</option>
+                  <option value="Riyad Bank">Riyad Bank</option>
+                  <option value="Alinma Bank">Alinma Bank</option>
+                  <option value="Arab National Bank (ANB)">Arab National Bank (ANB)</option>
+                  <option value="Bank Albilad">Bank Albilad</option>
+                  <option value="SAB (Saudi Awwal Bank)">SAB (Saudi Awwal Bank)</option>
+                </select>
+              </div>
+              <div class="col-md-4 bank-field d-none">
+                <label class="form-label small fw-semibold">Sender Name</label>
+                <input type="text" id="spSender" class="form-control" placeholder="Bhejne wale ka naam" />
+              </div>
+              <div class="col-md-4 bank-field d-none">
+                <label class="form-label small fw-semibold">Transfer Reference / Note</label>
+                <input type="text" id="spRef" class="form-control" placeholder="Ref No" />
+              </div>
+
+              <!-- Cash & Common Fields (1 Date, 2 Invoice Number, 3 Amount) -->
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">1. Date</label>
+                <input type="date" id="spDate" class="form-control" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">2. Invoice Number</label>
+                <input type="text" id="spInvoice" class="form-control" placeholder="e.g. AHT01" required />
+              </div>
+              <div class="col-md-4">
+                <label class="form-label small fw-semibold">3. Amount (SAR)</label>
+                <input type="number" step="0.01" id="spAmount" class="form-control" required />
+              </div>
+            </div>
+
+            <div id="supPayMsg" class="mt-3"></div>
+            <button type="submit" id="saveSupPayBtn" class="btn btn-primary mt-3 fw-semibold">Save Supplier Payment</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 6: ADMIN USER MANAGEMENT -->
+      <section id="tabUserMgmt" class="app-tab d-none">
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="card-clean p-4">
+              <h6 class="fw-bold mb-3">Create New Agent / User</h6>
+              <form id="createUserForm">
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Full Name</label>
+                  <input type="text" id="uFullName" class="form-control" required />
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Username</label>
+                  <input type="text" id="uUsername" class="form-control" required />
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Password</label>
+                  <input type="text" id="uPassword" class="form-control" required />
+                </div>
+                <div class="mb-2">
+                  <label class="form-label small fw-semibold">Mobile Number</label>
+                  <input type="text" id="uMobile" class="form-control" />
+                </div>
+                <div class="mb-3">
+                  <label class="form-label small fw-semibold">Role</label>
+                  <select id="uRole" class="form-select">
+                    <option value="USER">USER (Agent)</option>
+                    <option value="ADMIN">ADMIN</option>
+                  </select>
+                </div>
+                <div id="createUserMsg" class="mb-2"></div>
+                <button type="submit" class="btn btn-primary w-100 fw-semibold">Create Account</button>
+              </form>
+            </div>
+          </div>
+
+          <div class="col-lg-7">
+            <div class="card-clean p-4">
+              <h6 class="fw-bold mb-3">Existing Users List</h6>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle small mb-0">
+                  <thead class="table-light">
+                    <tr>
+                      <th>ID</th>
+                      <th>Name</th>
+                      <th>Username</th>
+                      <th>Role</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="usersTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+  // APNA GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwdlnY2XMJh4C2WpSA-LP4ac_B9am3n8leW8BlU8wuSYJ9UDAEEe8AhqeQPracL40tU/exec";
+
+  let currentUser = null;
+  let allBookings = [];
+  let currentRefundOrigNet = 0;
+
+  // Set default dates
+  const todayISO = new Date().toISOString().split("T")[0];
+  document.getElementById("bDate").value = todayISO;
+  document.getElementById("spDate").value = todayISO;
+
+  async function apiCall(payload) {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify(payload)
+    });
+    return await res.json();
+  }
+
+  // LOGIN
+  document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("loginBtn");
+    const errBox = document.getElementById("loginError");
+    btn.disabled = true;
+    btn.textContent = "Checking...";
+    errBox.classList.add("d-none");
+
+    try {
+      const data = await apiCall({
+        action: "login",
+        username: document.getElementById("loginUser").value,
+        password: document.getElementById("loginPass").value
+      });
+
+      if (data.status === "success") {
+        currentUser = data.user;
+        initSession();
       } else {
-        alert('Invalid credentials!');
+        errBox.textContent = data.message;
+        errBox.classList.remove("d-none");
       }
+    } catch (err) {
+      errBox.textContent = "Server connection error. SCRIPT_URL check karein.";
+      errBox.classList.remove("d-none");
     }
-    document.getElementById('cashReceived').addEventListener('input', calculateProfit);
-    document.getElementById('amount').addEventListener('input', calculateProfit);
-    function calculateProfit() {
-      const amount = parseFloat(document.getElementById('amount').value) || 0;
-      const cashReceived = parseFloat(document.getElementById('cashReceived').value) || 0;
-      const profit = cashReceived - amount;
-      document.getElementById('profit').value = profit >= 0 ? profit : 0;
+    btn.disabled = false;
+    btn.textContent = "Login Karein";
+  });
+
+  function initSession() {
+    document.getElementById("loginView").classList.add("d-none");
+    document.getElementById("appView").classList.remove("d-none");
+    document.getElementById("sideUserName").textContent = currentUser.fullName;
+    document.getElementById("sideUserRole").textContent = currentUser.role;
+
+    const isAdmin = currentUser.role === "ADMIN";
+    document.querySelectorAll(".admin-only").forEach(el => {
+      el.classList.toggle("d-none", !isAdmin);
+    });
+
+    document.getElementById("bookingsTableHeading").textContent = isAdmin
+      ? "All Bookings & Pending Records (Admin)"
+      : "My Bookings & Pending Records";
+
+    loadDashboard();
+    if (isAdmin) loadUsersList();
+  }
+
+  function logout() {
+    currentUser = null;
+    location.reload();
+  }
+
+  function toggleSidebar() {
+    document.getElementById("sidebar").classList.toggle("open");
+  }
+
+  function toggleBell() {
+    document.getElementById("bellDropdown").classList.toggle("show");
+  }
+
+  function switchTab(tabId, btnEl) {
+    document.querySelectorAll(".app-tab").forEach(t => t.classList.add("d-none"));
+    document.getElementById(tabId).classList.remove("d-none");
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    document.getElementById("pageTitle").textContent = btnEl ? btnEl.textContent.trim() : "Dashboard";
+    if (window.innerWidth < 992) document.getElementById("sidebar").classList.remove("open");
+  }
+
+  // LOAD DASHBOARD
+  async function loadDashboard() {
+    const res = await apiCall({
+      action: "getDashboard",
+      role: currentUser.role,
+      username: currentUser.username
+    });
+    if (res.status !== "success") return;
+
+    document.getElementById("bInvoiceNo").value = res.nextInvoice;
+    document.getElementById("kpiDailySale").textContent = res.kpis.dailySale.toFixed(2);
+    document.getElementById("kpiDailyProfit").textContent = res.kpis.dailyProfit.toFixed(2);
+    document.getElementById("kpiTotalProfit").textContent = res.kpis.totalProfit.toFixed(2);
+    document.getElementById("kpiTotalPending").textContent = res.kpis.totalPending.toFixed(2);
+    document.getElementById("kpiTotalBookings").textContent = res.kpis.totalBookings;
+
+    // Reminders Bell
+    const badge = document.getElementById("bellBadge");
+    const bellList = document.getElementById("bellList");
+    document.getElementById("bellCountText").textContent = res.reminders.length;
+    if (res.reminders.length > 0) {
+      badge.textContent = res.reminders.length;
+      badge.classList.remove("d-none");
+      bellList.innerHTML = res.reminders.map(r => `
+        <div class="border-bottom py-2">
+          <div class="fw-bold text-dark">${r.passenger} (${r.invoiceNo})</div>
+          <div>PNR: ${r.pnr} | Travel: <span class="text-danger fw-semibold">${r.travelDate}</span></div>
+          <div class="text-muted">Mob: ${r.mobile} ${currentUser.role === 'ADMIN' ? '| Agent: ' + r.agent : ''}</div>
+        </div>
+      `).join("");
+    } else {
+      badge.classList.add("d-none");
+      bellList.innerHTML = "Agle 2 din mein koi flight reminder nahi hai.";
     }
-    function saveData() {
-      const name = document.getElementById('customerName').value.trim();
-      const phone = document.getElementById('customerPhone').value.trim();
-      const pnr = document.getElementById('pnrNumber').value.trim();
-      const amount = document.getElementById('amount').value.trim();
-      const cashReceived = document.getElementById('cashReceived').value.trim();
-      const profit = document.getElementById('profit').value.trim();
-      const type = document.getElementById('type').value;
-      if (name && phone && pnr && amount) {
-        const lastInvoice = parseInt(localStorage.getItem('lastInvoice')) || 0;
-        const newInvoice = lastInvoice + 1;
-        localStorage.setItem('lastInvoice', newInvoice);
-        const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
-        transactions.push({
-          invoiceNumber: 'INV-' + newInvoice.toString().padStart(4, '0'),
-          name, phone, pnr, amount, cashReceived, profit, type,
-          date: new Date().toLocaleString(),
-          username: currentUsername
-        });
-        localStorage.setItem('transactions', JSON.stringify(transactions));
-        document.querySelectorAll('#customerName, #customerPhone, #pnrNumber, #amount, #cashReceived, #profit')
-          .forEach(e => e.value = '');
-        showTransactions();
-      } else {
-        alert('Please fill in all fields.');
-      }
-    }
-    function showTransactions() {
-      const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
-      const receiptTable = document.getElementById('receiptTable');
-      const paymentTable = document.getElementById('paymentTable');
-      const creditTable = document.getElementById('creditTable');
-      let totalReceipt = 0, totalPayment = 0, totalCredit = 0;
-      let totalProfit = 0, todayProfit = 0;
-      const today = new Date().toLocaleDateString();
-      let header = `
+
+    // Supplier Summary Table (Admin)
+    if (currentUser.role === "ADMIN") {
+      const sBody = document.getElementById("supplierSummaryBody");
+      sBody.innerHTML = Object.entries(res.supplierStats).map(([name, st]) => `
         <tr>
-          ${currentUserRole === 'admin' ? '<th>User</th>' : ''}
-          <th>Invoice</th><th>Name</th><th>Phone</th><th>PNR</th>
-          <th>Amount</th><th>Received</th><th>Profit</th><th>Date</th>
-          <th>Actions</th>
-        </tr>`;
-      receiptTable.innerHTML = paymentTable.innerHTML = creditTable.innerHTML = header;
-      transactions.forEach((e, i) => {
-        if (currentUserRole !== 'admin' && e.username !== currentUsername) return;
-        const row = `
-          <tr>
-            ${currentUserRole === 'admin' ? `<td>${e.username}</td>` : ''}
-            <td>${e.invoiceNumber}</td><td>${e.name}</td><td>${e.phone}</td>
-            <td>${e.pnr}</td><td>${e.amount}</td><td>${e.cashReceived}</td>
-            <td>${e.profit}</td><td>${e.date}</td>
-            <td>
-              ${currentUserRole === 'admin' ? `<button class="editBtn" onclick="editTransaction(${i})">Edit</button><button class="deleteBtn" onclick="deleteTransaction(${i})">Delete</button>` : ''}
-            </td>
-          </tr>`;
-        const profit = parseFloat(e.profit || 0);
-        totalProfit += profit;
-        if (e.date.startsWith(today)) {
-          todayProfit += profit;
-        }
-        if (e.type === 'Receipt') {
-          receiptTable.innerHTML += row;
-          totalReceipt += parseFloat(e.cashReceived);
-        } else if (e.type === 'Payment') {
-          paymentTable.innerHTML += row;
-          totalPayment += parseFloat(e.amount);
-        } else if (e.type === 'Credit') {
-          creditTable.innerHTML += row;
-          totalCredit += parseFloat(e.amount);
-        }
-      });
-      document.getElementById('receiptTotal').innerText = `Total Receipt: Rs. ${totalReceipt}`;
-      document.getElementById('paymentTotal').innerText = `Total Payment: Rs. ${totalPayment}`;
-      document.getElementById('creditTotal').innerText = `Total Credit: Rs. ${totalCredit}`;
-      // Dashboard Summary Update
-      document.getElementById('totalTransactions').innerText = transactions.length;
-      document.getElementById('totalProfit').innerText = totalProfit.toFixed(2);
-      document.getElementById('todayProfit').innerText = todayProfit.toFixed(2);
-      document.getElementById('totalCreditOutstanding').innerText = totalCredit.toFixed(2);
+          <td class="fw-semibold">${name}</td>
+          <td>${st.count}</td>
+          <td>${st.net.toFixed(2)}</td>
+          <td class="text-success">${st.paid.toFixed(2)}</td>
+          <td class="fw-bold text-danger">${st.balance.toFixed(2)}</td>
+        </tr>
+      `).join("");
     }
-    function editTransaction(index) {
-      const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
-      const e = transactions[index];
-      document.getElementById('customerName').value = e.name;
-      document.getElementById('customerPhone').value = e.phone;
-      document.getElementById('pnrNumber').value = e.pnr;
-      document.getElementById('amount').value = e.amount;
-      document.getElementById('cashReceived').value = e.cashReceived;
-      document.getElementById('profit').value = e.profit;
-      document.getElementById('type').value = e.type;
-      deleteTransaction(index);
+
+    allBookings = res.bookings;
+    renderBookingsTable(allBookings);
+  }
+
+  function renderBookingsTable(list) {
+    const isAdmin = currentUser.role === "ADMIN";
+    const tbody = document.getElementById("bookingsTableBody");
+    tbody.innerHTML = list.map(b => `
+      <tr>
+        <td class="fw-bold text-primary">${b.invoiceNo}</td>
+        <td>${b.bookingDate}</td>
+        <td class="${isAdmin ? '' : 'd-none'}">${b.createdBy}</td>
+        <td>${b.passenger}</td>
+        <td>${b.mobile}</td>
+        <td>${b.pnr}</td>
+        <td>${b.travelDate}</td>
+        <td>${b.supplier}</td>
+        <td>${b.saleAmount.toFixed(2)}</td>
+        <td class="text-success">${b.paidReceived.toFixed(2)}</td>
+        <td class="fw-bold text-danger">${b.creditPending.toFixed(2)}</td>
+        <td><span class="badge ${b.status === 'REFUNDED' ? 'bg-danger' : 'bg-success'}">${b.status}</span></td>
+      </tr>
+    `).join("");
+  }
+
+  function filterBookingsTable() {
+    const q = document.getElementById("dashSearchInput").value.trim().toLowerCase();
+    if (!q) return renderBookingsTable(allBookings);
+    const filtered = allBookings.filter(b =>
+      String(b.mobile).toLowerCase().includes(q) ||
+      String(b.invoiceNo).toLowerCase().includes(q) ||
+      String(b.pnr).toLowerCase().includes(q)
+    );
+    renderBookingsTable(filtered);
+  }
+
+  // BOOKING FORM HELPERS
+  function toggleReturnDate() {
+    const isReturn = document.getElementById("bTripType").value === "RETURN";
+    document.getElementById("returnDateBox").classList.toggle("d-none", !isReturn);
+    document.getElementById("bReturnDate").required = isReturn;
+  }
+
+  function calcBookingTotals() {
+    const net = parseFloat(document.getElementById("bNet").value) || 0;
+    const sale = parseFloat(document.getElementById("bSale").value) || 0;
+    const paid = parseFloat(document.getElementById("bPaid").value) || 0;
+    document.getElementById("bCreditPreview").textContent = (sale - paid).toFixed(2) + " SAR";
+    document.getElementById("bProfitPreview").textContent = (sale - net).toFixed(2) + " SAR";
+  }
+
+  document.getElementById("bookingForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("saveBookingBtn");
+    btn.disabled = true;
+    const res = await apiCall({
+      action: "addBooking",
+      bookingDate: document.getElementById("bDate").value,
+      createdBy: currentUser.username,
+      passengerName: document.getElementById("bPassenger").value,
+      mobileNo: document.getElementById("bMobile").value,
+      pnrTicket: document.getElementById("bPnr").value,
+      travelDate: document.getElementById("bTravelDate").value,
+      tripType: document.getElementById("bTripType").value,
+      returnDate: document.getElementById("bReturnDate").value,
+      supplier: document.getElementById("bSupplier").value,
+      netAmount: document.getElementById("bNet").value,
+      saleAmount: document.getElementById("bSale").value,
+      paidReceived: document.getElementById("bPaid").value
+    });
+    btn.disabled = false;
+    if (res.status === "success") {
+      document.getElementById("bookingMsg").innerHTML = `<div class="alert alert-success py-2 small">${res.message}</div>`;
+      document.getElementById("bookingForm").reset();
+      document.getElementById("bDate").value = todayISO;
+      toggleReturnDate();
+      loadDashboard();
     }
-    function deleteTransaction(index) {
-      const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
-      transactions.splice(index, 1);
-      localStorage.setItem('transactions', JSON.stringify(transactions));
-      showTransactions();
+  });
+
+  // INVOICE WITH BARCODE
+  async function fetchInvoiceData() {
+    const q = document.getElementById("invSearchInput").value.trim();
+    const msg = document.getElementById("invSearchMsg");
+    msg.textContent = "";
+    const res = await apiCall({
+      action: "searchTicket",
+      query: q,
+      role: currentUser.role,
+      username: currentUser.username
+    });
+    if (res.status !== "success") {
+      msg.textContent = res.message;
+      document.getElementById("printableInvoice").classList.add("d-none");
+      return;
     }
-    function searchData() {
-      const term = document.getElementById('search').value.toLowerCase();
-      const transactions = JSON.parse(localStorage.getItem('transactions')) || [];
-      const filtered = transactions.filter(e =>
-        (currentUserRole === 'admin' || e.username === currentUsername) &&
-        (e.name.toLowerCase().includes(term) || e.phone.includes(term) || e.pnr.includes(term))
-      );
-      // Optional: Update table to show only filtered results
+    const t = res.ticket;
+    document.getElementById("pInvNo").textContent = t.invoiceNo;
+    document.getElementById("pDate").textContent = t.bookingDate;
+    document.getElementById("pPassenger").textContent = t.passengerName;
+    document.getElementById("pMobile").textContent = t.mobileNo;
+    document.getElementById("pPnr").textContent = t.pnrTicket;
+    document.getElementById("pPnrRow").textContent = t.pnrTicket;
+    document.getElementById("pTrip").textContent = t.tripType;
+    document.getElementById("pTravelDate").textContent = t.travelDate;
+    document.getElementById("pReturnDate").textContent = t.returnDate || "-";
+    document.getElementById("pSaleAmt").textContent = t.saleAmount.toFixed(2);
+    document.getElementById("pTotalSale").textContent = t.saleAmount.toFixed(2);
+    document.getElementById("pPaidAmt").textContent = t.paidReceived.toFixed(2);
+    document.getElementById("pBaqiPaise").textContent = t.creditPending.toFixed(2);
+
+    JsBarcode("#invoiceBarcode", t.invoiceNo, { format: "CODE128", width: 2, height: 45, displayValue: true });
+    document.getElementById("printableInvoice").classList.remove("d-none");
+  }
+
+  // REFUND
+  async function searchTicketForRefund() {
+    const q = document.getElementById("refSearchInput").value.trim();
+    const res = await apiCall({
+      action: "searchTicket",
+      query: q,
+      role: currentUser.role,
+      username: currentUser.username
+    });
+    if (res.status !== "success") {
+      alert(res.message);
+      return;
     }
-    function saveCompanyPayment() {
-      if (currentUserRole !== 'admin') {
-        alert("Only admin can add company payments.");
-        return;
-      }
-      const user = document.getElementById('paymentUser').value;
-      const name = document.getElementById('companyName').value.trim();
-      const invoiceNumber = document.getElementById('invoiceNumber').value.trim();
-      const amount = parseFloat(document.getElementById('companyAmount').value.trim());
-      if (user && name && invoiceNumber && amount > 0) {
-        const records = JSON.parse(localStorage.getItem('companyPayments')) || [];
-        records.push({
-          user,
-          name,
-          invoiceNumber,
-          amount,
-          date: new Date().toLocaleString()
-        });
-        localStorage.setItem('companyPayments', JSON.stringify(records));
-        document.getElementById('paymentUser').value = '';
-        document.getElementById('companyName').value = '';
-        document.getElementById('invoiceNumber').value = '';
-        document.getElementById('companyAmount').value = '';
-        showCompanyPayments();
-      } else {
-        alert('Please fill in all fields including user.');
-      }
+    const t = res.ticket;
+    currentRefundOrigNet = t.netAmount;
+    document.getElementById("refInvoiceNo").value = t.invoiceNo;
+    document.getElementById("refPassenger").textContent = t.passengerName;
+    document.getElementById("refPnr").textContent = t.pnrTicket;
+    document.getElementById("refOrigSupplier").textContent = t.supplier;
+    document.getElementById("refOrigNet").textContent = t.netAmount.toFixed(2);
+    document.getElementById("refSupplierSelect").value = t.supplier;
+    document.getElementById("refundForm").classList.remove("d-none");
+    calcRefundCredit();
+  }
+
+  function calcRefundCredit() {
+    const charges = parseFloat(document.getElementById("refCharges").value) || 0;
+    const rem = Math.max(0, currentRefundOrigNet - charges);
+    document.getElementById("refRemainingPreview").textContent = rem.toFixed(2) + " SAR";
+  }
+
+  document.getElementById("refundForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const res = await apiCall({
+      action: "processRefund",
+      invoiceNo: document.getElementById("refInvoiceNo").value,
+      supplier: document.getElementById("refSupplierSelect").value,
+      refundCharges: document.getElementById("refCharges").value,
+      processedBy: currentUser.username
+    });
+    if (res.status === "success") {
+      document.getElementById("refundMsg").innerHTML = `<div class="alert alert-success py-2 small">${res.message}</div>`;
+      loadDashboard();
     }
-    function showCompanyPayments() {
-      const records = JSON.parse(localStorage.getItem('companyPayments')) || [];
-      let table = `
-        <tr><th>User</th><th>Company</th><th>Invoice</th><th>Amount</th><th>Date</th>${currentUserRole === 'admin' ? '<th>Actions</th>' : ''}</tr>
-      `;
-      let totalAmount = 0;
-      let hasUserData = false;
-      records.forEach((e, i) => {
-        if (currentUserRole !== 'admin' && e.user !== currentUsername) return;
-        hasUserData = true;
-        table += `
-          <tr>
-            <td>${e.user}</td>
-            <td>${e.name}</td>
-            <td>${e.invoiceNumber}</td>
-            <td>${e.amount}</td>
-            <td>${e.date}</td>
-            ${currentUserRole === 'admin' ? `<td><button class="deleteBtn" onclick="deleteCompanyPayment(${i})">Delete</button></td>` : ''}
-          </tr>
-        `;
-        totalAmount += e.amount;
-      });
-      document.getElementById('companyTable').innerHTML = table;
-      document.getElementById('companyTotal').innerText = `Total Paid to Companies: Rs. ${totalAmount}`;
-      if (currentUserRole !== 'admin') {
-        document.getElementById('companySection').style.display = hasUserData ? 'block' : 'none';
-      }
+  });
+
+  // SUPPLIER PAYMENT
+  function togglePayMode() {
+    const isBank = document.getElementById("spMode").value === "Bank Transfer";
+    document.querySelectorAll(".bank-field").forEach(el => el.classList.toggle("d-none", !isBank));
+  }
+
+  document.getElementById("supPayForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const res = await apiCall({
+      action: "addSupplierPayment",
+      supplier: document.getElementById("spSupplier").value,
+      paymentMode: document.getElementById("spMode").value,
+      bankName: document.getElementById("spBankName").value,
+      senderName: document.getElementById("spSender").value,
+      transferRef: document.getElementById("spRef").value,
+      date: document.getElementById("spDate").value,
+      invoiceNo: document.getElementById("spInvoice").value,
+      amount: document.getElementById("spAmount").value,
+      enteredBy: currentUser.username
+    });
+    if (res.status === "success") {
+      document.getElementById("supPayMsg").innerHTML = `<div class="alert alert-success py-2 small">${res.message}</div>`;
+      document.getElementById("supPayForm").reset();
+      document.getElementById("spDate").value = todayISO;
+      togglePayMode();
+      loadDashboard();
     }
-    function deleteCompanyPayment(index) {
-      const records = JSON.parse(localStorage.getItem('companyPayments')) || [];
-      records.splice(index, 1);
-      localStorage.setItem('companyPayments', JSON.stringify(records));
-      showCompanyPayments();
+  });
+
+  // ADMIN USER MANAGEMENT
+  async function loadUsersList() {
+    const res = await apiCall({ action: "getUsers", role: currentUser.role });
+    if (res.status !== "success") return;
+    document.getElementById("usersTableBody").innerHTML = res.users.map(u => `
+      <tr>
+        <td>${u.userId}</td>
+        <td>${u.fullName}</td>
+        <td class="fw-semibold">${u.username}</td>
+        <td>${u.role}</td>
+        <td><span class="badge ${u.status === 'ACTIVE' ? 'bg-success' : 'bg-secondary'}">${u.status}</span></td>
+        <td>
+          ${u.username !== 'admin' ? `<button class="btn btn-outline-dark btn-sm py-0" onclick="toggleUser('${u.userId}')">${u.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}</button>` : '-'}
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  document.getElementById("createUserForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const res = await apiCall({
+      action: "createUser",
+      role: currentUser.role,
+      fullName: document.getElementById("uFullName").value,
+      newUsername: document.getElementById("uUsername").value,
+      newPassword: document.getElementById("uPassword").value,
+      mobile: document.getElementById("uMobile").value,
+      newRole: document.getElementById("uRole").value
+    });
+    const msg = document.getElementById("createUserMsg");
+    if (res.status === "success") {
+      msg.innerHTML = `<div class="alert alert-success py-1 small">${res.message}</div>`;
+      document.getElementById("createUserForm").reset();
+      loadUsersList();
+    } else {
+      msg.innerHTML = `<div class="alert alert-danger py-1 small">${res.message}</div>`;
     }
-    function logout() {
-      location.reload();
-    }
-  </script>
+  });
+
+  async function toggleUser(targetUserId) {
+    const res = await apiCall({ action: "toggleUserStatus", role: currentUser.role, targetUserId });
+    if (res.status === "success") loadUsersList();
+    else alert(res.message);
+  }
+</script>
 </body>
 </html>
